@@ -1,16 +1,16 @@
-// Sorts the current window's tabs by URL and closes duplicates.
-// Reads only tab.url; no content scripts, titles, or page data.
-// Plain code-unit order puts file:// < ftp:// < http:// < https://.
-
-const urlOf = (t) => t.url || t.pendingUrl || "";
-const byUrl = (a, b) =>
-    urlOf(a) < urlOf(b) ? -1 : urlOf(a) > urlOf(b) ? 1 : 0;
-
+/** Sorts the current window's tabs by URL
+ * in alphabetical order and closes duplicates.
+ *
+ * @note Protocol counts: file:// < ftp:// < http:// < https://.
+ */
 async function sortTabs() {
+    const urlOf = (t) => t.url || t.pendingUrl || "";
+    const byUrl = (a, b) =>
+        urlOf(a) < urlOf(b) ? -1 : urlOf(a) > urlOf(b) ? 1 : 0;
+
     const tabs = await chrome.tabs.query({ currentWindow: true });
     tabs.sort((a, b) => a.index - b.index);
 
-    // Keep the first occurrence of each URL.
     const seen = new Set();
     const keep = [];
     const dupes = [];
@@ -24,6 +24,9 @@ async function sortTabs() {
     }
     if (dupes.length) await chrome.tabs.remove(dupes);
 
+    // TODO: respect groups:
+    // put below pins, above non-grouped,
+    //
     // Pinned tabs stay in the pinned region.
     const pinned = keep.filter((t) => t.pinned).sort(byUrl);
     const rest = keep.filter((t) => !t.pinned).sort(byUrl);
