@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Tab Sort",
+  "version": "0.1.0",
+  "minimum_chrome_version": "120",
+  "description": "Sort tabs by URL and close duplicates. Reads tab URLs only.",
+  "permissions": ["tabs"],
+  "background": { "service_worker": "background.js" },
+  "commands": {
+    "sort": {
+      "suggested_key": { "default": "Alt+Shift+S" },
+      "description": "Sort tabs by URL and close duplicates"
+    }
+  }
+}
